@@ -521,6 +521,7 @@ display: flex;
 }
 
 .add-obs-card {
+box-sizing: border-box;
 width: 100%;
 max-width: 480px;
 background: #1e1e1e;
@@ -545,6 +546,16 @@ text-align: center;
 font-size: 0.9rem;
 color: #ccc;
 text-align: center;
+}
+
+.item-option-field {
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.item-option-field label {
+font-weight: 700;
 }
 
 .qty-controls {
@@ -847,6 +858,36 @@ line-height: 1.45;
 padding: 14px;
 }
 
+.cart,
+.cart-list,
+.cart-item,
+.ci-meta,
+.ci-controls,
+.totals {
+min-width: 0;
+}
+
+.cart-item {
+flex-wrap: wrap;
+}
+
+.ci-thumb {
+width: 52px;
+height: 52px;
+}
+
+.ci-controls {
+flex: 1 1 100%;
+flex-direction: row;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+
+.ci-controls .ci-price {
+margin-top: 0;
+}
+
 .cat-btn {
 min-height: 40px;
 }
@@ -1000,87 +1041,6 @@ atualizarBotaoCheckout();
 });
 
 
-btnConfirmOrder.addEventListener('click', () => {
-const payment = document.getElementById('payment').value || 'Não informado';
-const cardTypeEl = document.getElementById('card-type');
-const cardType = (payment === 'Cartão' && cardTypeEl) ? cardTypeEl.value : '';
-
-let message = '';
-message += `Forma de pagamento: ${payment}${cardType ? ` (${cardType})` : ''}\n`;
-});
-
-window.addEventListener('DOMContentLoaded', () => {
-const contador = document.getElementById("cart-count");
-const carrinhoEl = document.getElementById("cart-list");
-const cartTotals = document.getElementById("cart-totals");
-const paymentSelect = document.getElementById("payment");
-const pixContainer = document.getElementById("pixLinkContainer");
-const finalizarBtn = document.getElementById("btn-checkout");
-const limparBtn = document.getElementById("btn-clear");
-
-let carrinho = [];
-
-// Inicialmente, botão desabilitado
-finalizarBtn.disabled = true;
-
-// Função que verifica se o botão pode ser habilitado
-function verificarBotao() {
-finalizarBtn.disabled = carrinho.length === 0 || !paymentSelect.value;
-}
-
-// Adicionar itens ao carrinho
-document.querySelectorAll('.add-to-cart').forEach(btn => {
-btn.addEventListener('click', () => {
-const item = btn.dataset.nomeProduto || "Produto";
-carrinho.push(item);
-atualizarCarrinho();
-verificarBotao();
-});
-});
-
-// Mostrar/esconder Pix automaticamente
-paymentSelect.addEventListener("change", () => {
-pixContainer.style.display = paymentSelect.value === "Pix" ? "block" : "none";
-verificarBotao();
-});
-
-// Finalizar pedido
-finalizarBtn.addEventListener("click", () => {
-if (carrinho.length === 0 || !paymentSelect.value) return; // não avança se não selecionou
-
-// Zera carrinho e resetar seleção
-carrinho = [];
-paymentSelect.value = "";
-pixContainer.style.display = "none";
-atualizarCarrinho();
-verificarBotao();
-});
-
-// Limpar carrinho
-limparBtn.addEventListener("click", () => {
-carrinho = [];
-paymentSelect.value = "";
-pixContainer.style.display = "none";
-atualizarCarrinho();
-verificarBotao();
-});
-
-// Atualiza contador e visual do carrinho
-function atualizarCarrinho() {
-contador.textContent = carrinho.length;
-carrinhoEl.style.display = carrinho.length > 0 ? "block" : "none";
-cartTotals.style.display = carrinho.length > 0 ? "block" : "none";
-
-carrinhoEl.innerHTML = "";
-carrinho.forEach(item => {
-const div = document.createElement("div");
-div.textContent = item;
-carrinhoEl.appendChild(div);
-});
-}
-});
-
-
 </script>
 
 
@@ -1207,12 +1167,23 @@ if (modal) modal.classList.remove('open');
 </div>
 </div>
 
+<div class="item-option-field" id="itemOptionsContainer" style="display:none;">
+<label for="itemOptionSelect" id="itemOptionsLabel">Escolha uma opção:</label>
+<select id="itemOptionSelect">
+<option value="">Selecione uma opção</option>
+</select>
+</div>
+
+<div id="extrasSection">
 <h4 class="extras-title">Adicionais</h4>
 <div id="extrasList" class="extras-list"></div>
+</div>
 
+<div id="itemObsSection">
 <label for="itemObs" class="obs-label">Observações / instruções</label>
 <textarea id="itemObs" placeholder="Ex: ponto da carne, sem cebola..."></textarea>
 <div class="obs-preview" id="obsPreview" style="display:none;"></div>
+</div>
 
 <div class="modal-footer">
 <strong>Total unitário: <span id="customTotal">R$ 0,00</span></strong>
@@ -1696,14 +1667,14 @@ const menuItems = [
   { id: 41, name: 'Água', desc: 'Garrafa de água mineral', price: 4.00, img: 'agua.png', badge: '', category: 'Bebidas' },
   { id: 42, name: 'Água com Gás', desc: 'Garrafa de água com gás', price: 4.50, img: 'aguagas.png', badge: '', category: 'Bebidas' },
   { id: 52, name: 'Coca-Cola 200ml', desc: 'Refrigerante Coca-Cola 200ml', price: 3.50, img: '', badge: '', category: 'Bebidas' },
-  { id: 43, name: 'Refrigerante Lata 350ml', desc: 'Coca-Cola, Coca-Cola Zero, Fanta Laranja, Fanta Uva, Kuat, Sprite e Sprite Zero', price: 6.50, img: 'guaranas.png', badge: '', category: 'Bebidas' },
+  { id: 43, name: 'Refrigerante Lata 350ml', desc: 'Coca-Cola, Coca-Cola Zero, Fanta Laranja, Fanta Uva, Kuat, Sprite e Sprite Zero', price: 6.50, img: 'guaranas.png', badge: '', category: 'Bebidas', options: { label: 'Refrigerante', choices: ['Coca-Cola', 'Coca-Cola Zero', 'Fanta Laranja', 'Fanta Uva', 'Kuat', 'Sprite', 'Sprite Zero'] } },
   { id: 44, name: 'Refrigerante Vencetex 2L', desc: 'Refrigerante Vencetex 2 litros', price: 8.00, img: 'vece.png', badge: '', category: 'Bebidas' },
-  { id: 53, name: 'Coca-Cola Original/Zero 1L', desc: 'Refrigerante Coca-Cola Original ou Zero 1 litro', price: 12.00, img: '', badge: '', category: 'Bebidas' },
-  { id: 54, name: 'Fanta 2L / Sprite 2L', desc: 'Fanta Uva, Fanta Laranja ou Sprite 2 litros', price: 14.00, img: 'sprite.png', badge: '', category: 'Bebidas' },
-  { id: 45, name: 'Coca-Cola Original/Zero 2L', desc: 'Refrigerante Coca-Cola Original ou Zero 2 litros', price: 16.00, img: 'coca.png', badge: '', category: 'Bebidas' },
-  { id: 49, name: 'Cervejas Long Neck 330ml', desc: 'Heineken, Heineken Zero, Budweiser, Budweiser Zero', price: 11.00, img: 'cerveja.png', badge: '', category: 'Bebidas' },
-  { id: 55, name: 'Suco Del Valle 450ml', desc: 'Sabores: frutas cítricas e uva', price: 6.00, img: '', badge: '', category: 'Bebidas' },
-  { id: 50, name: 'Suco 500ml', desc: 'Abacaxi com hortelã, acerola com laranja, maracujá e tamarino', price: 11.00, img: 'suco.png', badge: '', category: 'Bebidas' },
+  { id: 53, name: 'Coca-Cola Original/Zero 1L', desc: 'Refrigerante Coca-Cola Original ou Zero 1 litro', price: 12.00, img: '', badge: '', category: 'Bebidas', options: { label: 'Tipo', choices: ['Coca-Cola Original (normal)', 'Coca-Cola Zero'] } },
+  { id: 54, name: 'Fanta 2L / Sprite 2L', desc: 'Fanta Uva, Fanta Laranja ou Sprite 2 litros', price: 14.00, img: 'sprite.png', badge: '', category: 'Bebidas', options: { label: 'Refrigerante', choices: ['Fanta Uva', 'Fanta Laranja', 'Sprite'] } },
+  { id: 45, name: 'Coca-Cola Original/Zero 2L', desc: 'Refrigerante Coca-Cola Original ou Zero 2 litros', price: 16.00, img: 'coca.png', badge: '', category: 'Bebidas', options: { label: 'Tipo', choices: ['Coca-Cola Original (normal)', 'Coca-Cola Zero'] } },
+  { id: 49, name: 'Cervejas Long Neck 330ml', desc: 'Heineken, Heineken Zero, Budweiser, Budweiser Zero', price: 11.00, img: 'cerveja.png', badge: '', category: 'Bebidas', options: { label: 'Cerveja', choices: ['Heineken', 'Heineken Zero', 'Budweiser', 'Budweiser Zero'] } },
+  { id: 55, name: 'Suco Del Valle 450ml', desc: 'Sabores: frutas cítricas e uva', price: 6.00, img: '', badge: '', category: 'Bebidas', options: { label: 'Sabor', choices: ['Frutas cítricas', 'Uva'] } },
+  { id: 50, name: 'Suco 500ml', desc: 'Abacaxi com hortelã, acerola com laranja, maracujá e tamarino', price: 11.00, img: 'suco.png', badge: '', category: 'Bebidas', options: { label: 'Sabor', choices: ['Abacaxi com hortelã', 'Acerola com laranja', 'Maracujá', 'Tamarino'] } },
 ];
 
 // Referências DOM
@@ -1742,6 +1713,12 @@ const obsIncrease = document.getElementById('obs-increase');
 const obsPreview = document.getElementById('obsPreview');
 const extrasListEl = document.getElementById('extrasList');
 const customTotalEl = document.getElementById('customTotal');
+const extrasSectionEl = document.getElementById('extrasSection');
+const itemOptionsContainer = document.getElementById('itemOptionsContainer');
+const itemOptionsLabel = document.getElementById('itemOptionsLabel');
+const itemOptionSelect = document.getElementById('itemOptionSelect');
+const itemObsSection = document.getElementById('itemObsSection');
+const addObsPriceInfo = document.getElementById('addObsPriceInfo');
 
 // Estado do carrinho
 let cart = [];
@@ -1828,7 +1805,12 @@ return;
 const id = parseInt(e.currentTarget.dataset.id);
 const item = menuItems.find(m => m.id === id);
 
-// === AQUI: se for bebida, adicionar direto ao carrinho sem abrir o modal ===
+if (item && item.options) {
+openAddObsModal(item);
+return;
+}
+
+// Itens sem opções adicionais continuam indo direto ao carrinho.
 if (item && (item.category === 'Bebidas' || item.category === 'Porções' || item.category === 'Sobremesa')) {
 addDirectToCart(item);
 return;
@@ -1924,23 +1906,44 @@ return unit;
 
 function openAddObsModal(item) {
 tempItem = item;
-addObsTitle.textContent = `Personalizar: ${item.name}`;
+addObsTitle.textContent = item.options ? `Escolha uma opção: ${item.name}` : `Personalizar: ${item.name}`;
+addObsPriceInfo.textContent = item.category === 'Bebidas' ? 'Selecione sua opção e quantidade.' : 'Escolha adicionais e observações.';
 itemQtyInput.value = 1;
 obsTextarea.value = '';
 obsPreview.style.display = 'none';
+itemOptionSelect.innerHTML = '<option value="">Selecione uma opção</option>';
+itemOptionsContainer.style.display = item.options ? 'flex' : 'none';
+itemOptionsLabel.textContent = item.options ? item.options.label : '';
+if (item.options) {
+item.options.choices.forEach(choice => {
+const option = document.createElement('option');
+option.value = choice;
+option.textContent = choice;
+itemOptionSelect.appendChild(option);
+});
+}
+extrasSectionEl.style.display = item.category === 'Lanches' ? 'block' : 'none';
+itemObsSection.style.display = item.category === 'Bebidas' ? 'none' : 'block';
+addObsConfirm.disabled = Boolean(item.options);
 resetExtrasSelecionados();
 renderExtras();
 atualizarCustomTotal();
 addObsModal.classList.add('open');
 addObsModal.setAttribute('aria-hidden', 'false');
-setTimeout(() => obsTextarea.focus(), 250);
+const initialFocus = item.options ? itemOptionSelect : item.category === 'Bebidas' ? itemQtyInput : obsTextarea;
+setTimeout(() => initialFocus.focus(), 250);
 }
 
 function closeAddObsModal() {
 tempItem = null;
+itemOptionSelect.value = '';
 addObsModal.classList.remove('open');
 addObsModal.setAttribute('aria-hidden', 'true');
 }
+
+itemOptionSelect.addEventListener('change', () => {
+addObsConfirm.disabled = Boolean(tempItem && tempItem.options && !itemOptionSelect.value);
+});
 
 obsDecrease.addEventListener('click', () => { let v = parseInt(itemQtyInput.value || 1); if (v > 1) itemQtyInput.value = v - 1; });
 obsIncrease.addEventListener('click', () => { let v = parseInt(itemQtyInput.value || 1); itemQtyInput.value = v + 1; });
@@ -1959,7 +1962,13 @@ addObsConfirm.addEventListener('click', (e) => {
 e.preventDefault();
 if (!tempItem) return;
 const qty = parseInt(itemQtyInput.value || 1);
-const obs = obsTextarea.value.trim();
+const obs = tempItem.category === 'Bebidas' ? '' : obsTextarea.value.trim();
+const selectedOption = itemOptionSelect.value;
+if (tempItem.options && !selectedOption) {
+alert(`Selecione ${tempItem.options.label.toLowerCase()} antes de continuar.`);
+itemOptionSelect.focus();
+return;
+}
 
 const extrasArray = adicionais
 .filter(a => (extrasSelecionados[a.id] || 0) > 0)
@@ -1967,7 +1976,7 @@ const extrasArray = adicionais
 
 const unitPrice = calcularUnitarioComExtras();
 const extrasKey = extrasArray.map(x => `${x.id}:${x.qtd}`).sort().join('|');
-const compareKey = `${tempItem.id}::${obs}::${extrasKey}`;
+const compareKey = `${tempItem.id}::${selectedOption}::${obs}::${extrasKey}`;
 
 const index = cart.findIndex(ci => ci.compareKey === compareKey);
 if (index > -1) {
@@ -1982,6 +1991,8 @@ unitPrice: unitPrice,
 img: tempItem.img,
 qty,
 obs,
+option: selectedOption,
+optionLabel: selectedOption && tempItem.options ? tempItem.options.label : '',
 extras: extrasArray
 });
 }
@@ -2018,12 +2029,16 @@ let extrasHtml = '';
 if (item.extras && item.extras.length) {
 extrasHtml = `<div class="ci-observation">Adicionais: ${item.extras.map(e => escapeHtml(e.qtd + 'x ' + e.nome)).join(', ')}</div>`;
 }
+const optionHtml = item.option
+? `<div class="ci-observation">${escapeHtml(item.optionLabel)}: ${escapeHtml(item.option)}</div>`
+: '';
 
 div.innerHTML = `
      <div class="ci-thumb">${item.img ? `<img src="${item.img}" alt="${item.name}">` : '<span style="color:#ccc">Sem imagem</span>'}</div>
      <div class="ci-meta">
        <div class="ci-name">${escapeHtml(item.name)}</div>
        <div class="ci-desc">Valor: R$ ${(item.unitPrice || item.basePrice).toFixed(2)} • Quantidade: ${item.qty}</div>
+       ${optionHtml}
        ${extrasHtml}
        ${item.obs ? `<div class="ci-observation">Obs: ${escapeHtml(item.obs)}</div>` : ''}
      </div>
@@ -2033,8 +2048,8 @@ div.innerHTML = `
          <span>${item.qty}</span>
          <button class="plus" data-idx="${idx}">+</button>
        </div>
-       <div style="margin-top:6px" class="ci-price">R$ ${lineTotal.toFixed(2)}</div>
-       <button class="btn remove remove-item" data-idx="${idx}" style="margin-top:8px">Remover</button>
+       <div class="ci-price">R$ ${lineTotal.toFixed(2)}</div>
+       <button class="btn remove remove-item" data-idx="${idx}">Remover</button>
      </div>
    `;
 cartList.appendChild(div);
@@ -2096,6 +2111,10 @@ message += `- ${item.name} x${item.qty} - R$ ${itemTotal.toFixed(2)}\n`;
 // Extras
 if (item.extras?.length) {
 message += `  Adicionais: ${item.extras.map(e => `${e.qtd}x ${e.nome}`).join(', ')}\n`;
+}
+
+if (item.option) {
+message += `  ${item.optionLabel}: ${item.option}\n`;
 }
 
 // Observações
@@ -2160,6 +2179,7 @@ div.innerHTML = `
              <div style="flex:1">
                <div style="font-weight:700">${escapeHtml(i.name)} x${i.qty}</div>
                <div style="color:#ccc">R$ ${lineTotal.toFixed(2)}</div>
+               ${i.option ? `<div style="margin-top:6px;color:#ddd;font-size:0.9rem">${escapeHtml(i.optionLabel)}: ${escapeHtml(i.option)}</div>` : ''}
                ${i.extras && i.extras.length ? `<div style="margin-top:6px;color:#ddd;font-size:0.9rem">Adicionais: ${i.extras.map(e => escapeHtml(e.qtd + 'x ' + e.nome)).join(', ')}</div>` : ''}
                ${i.obs ? `<div style="margin-top:6px;color:#ddd;font-size:0.9rem">Obs: ${escapeHtml(i.obs)}</div>` : ''}
              </div>
@@ -2203,6 +2223,7 @@ let client = prompt('Digite seu nome:') || 'Cliente';
 let message = `Olá, sou ${client}\n\nPedido:\n`;
 cart.forEach(i => {
 message += `- ${i.name} x${i.qty} - R$ ${(i.unitPrice||i.basePrice).toFixed(2)}\n`;
+if (i.option) message += `  ${i.optionLabel}: ${i.option}\n`;
 if (i.extras?.length) message += `  Adicionais: ${i.extras.map(e=>e.qtd+'x '+e.nome).join(', ')}\n`;
 if (i.obs) message += `  Obs: ${i.obs}\n`;
 });
