@@ -708,16 +708,27 @@ background: #ff8533;
 /* Responsividade */
 @media (max-width: 480px) {
 .add-obs-card {
-padding: 16px;
-gap: 12px;
+width: 94%;
+max-height: 78vh;
+max-height: 78dvh;
+padding: 12px;
+gap: 8px;
+}
+
+.add-obs-modal {
+padding: 12px;
+}
+
+.add-obs-card #extrasList {
+max-height: 120px;
 }
 
 .add-obs-card h3 {
-font-size: 1.2rem;
+font-size: 1.05rem;
 }
 
 #itemObs {
-height: 70px;
+height: 60px;
 font-size: 0.9rem;
 }
 
@@ -1797,17 +1808,14 @@ temporaryInput.remove();
 if (!copied) throw clipboardError || new Error('The browser could not copy the Pix key.');
 }
 
-function finishPixCheckout(whatsappWindow) {
+function finishPixCheckout() {
 if (!pendingPixWhatsAppUrl) return;
-if (whatsappWindow && !whatsappWindow.closed) {
-whatsappWindow.location.href = pendingPixWhatsAppUrl;
-} else {
-window.location.href = pendingPixWhatsAppUrl;
-}
+const whatsappUrl = pendingPixWhatsAppUrl;
 cart = [];
 updateCart();
 modal.classList.remove('open');
 pendingPixWhatsAppUrl = '';
+window.location.href = whatsappUrl;
 }
 
 // Estado de filtro/pesquisa
@@ -2307,18 +2315,15 @@ pixCopyStatus.textContent = 'Confirme o pedido novamente para continuar.';
 return;
 }
 
-let whatsappWindow = null;
 copyPixAndWhatsAppBtn.disabled = true;
 openWhatsAppAfterManualCopyBtn.hidden = true;
 pixCopyStatus.textContent = 'Copiando a chave Pix...';
 
 try {
-whatsappWindow = window.open('about:blank', '_blank');
 await copyTextToClipboard(PIX_KEY);
 pixCopyStatus.textContent = 'Chave copiada! Abrindo o WhatsApp...';
-finishPixCheckout(whatsappWindow);
+finishPixCheckout();
 } catch (error) {
-if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
 copyPixAndWhatsAppBtn.disabled = false;
 openWhatsAppAfterManualCopyBtn.hidden = false;
 pixKeyInput.focus();
@@ -2334,8 +2339,7 @@ pixCopyStatus.textContent = 'Confirme o pedido novamente para continuar.';
 return;
 }
 
-const whatsappWindow = window.open(pendingPixWhatsAppUrl, '_blank');
-finishPixCheckout(whatsappWindow);
+finishPixCheckout();
 });
 
 document.getElementById('confirm-order').addEventListener('click', () => {
