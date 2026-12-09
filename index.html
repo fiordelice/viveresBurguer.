@@ -419,6 +419,63 @@ object-fit: cover;
 border-radius: 6px;
 }
 
+.pix-copy-panel {
+margin-top: 12px;
+padding: 16px;
+background: #171717;
+border: 1px solid #444;
+border-radius: 12px;
+}
+
+.pix-copy-panel h3 {
+margin: 0 0 8px;
+color: var(--orange);
+}
+
+.pix-copy-panel p {
+color: #ddd;
+line-height: 1.5;
+}
+
+.pix-key-field {
+display: block;
+font-weight: 700;
+}
+
+#pix-key-value {
+font-size: 1rem;
+letter-spacing: 0.04em;
+}
+
+.pix-copy-actions {
+display: flex;
+gap: 8px;
+margin-top: 12px;
+}
+
+.pix-copy-actions .btn {
+flex: 1;
+min-height: 44px;
+}
+
+#open-whatsapp-after-manual-copy {
+width: 100%;
+box-sizing: border-box;
+margin-top: 10px;
+white-space: normal;
+}
+
+#pix-copy-status {
+min-height: 1.25em;
+margin: 10px 0 0;
+}
+
+@media (max-width: 480px) {
+.pix-copy-actions {
+flex-direction: column;
+}
+}
+
 /* Inputs */
 select,
 input,
@@ -991,10 +1048,6 @@ Limpar
 </div>
 
 
-<div id="pixLinkContainer" style="margin-top:6px; display:none;">
-<a id="pixLink" href="#" target="_blank"></a>
-</div>
-
 <div class="checkout">
 <button class="btn" id="btn-checkout">Finalizar Pedido</button>
 <button class="btn remove" id="btn-clear">Limpar</button>
@@ -1057,7 +1110,8 @@ atualizarBotaoCheckout();
 <!-- Modal resumo -->
 <div class="modal" id="modal">
 <div class="modal-card">
-<h2>Resumo do Pedido</h2>
+<h2 id="modal-title">Resumo do Pedido</h2>
+<div id="order-summary-content">
 <div class="order-list" id="order-list"></div>
 
 <div style="margin-top:12px">
@@ -1093,6 +1147,20 @@ atualizarBotaoCheckout();
 </div>
 </div>
 </div>
+<div class="pix-copy-panel" id="pix-copy-panel" hidden>
+<h3>Copie a chave Pix</h3>
+<p>Ao copiar, vamos abrir o WhatsApp com seu pedido pronto. Depois é só enviar a mensagem.</p>
+<label class="pix-key-field" for="pix-key-value">Chave Pix</label>
+<input id="pix-key-value" type="text" value="5518991616645" readonly>
+<p id="pix-total-value"></p>
+<div class="pix-copy-actions">
+<button class="btn" id="copy-pix-and-whatsapp" type="button">Copiar chave e abrir WhatsApp</button>
+<button class="btn remove" id="pix-back-to-summary" type="button">Voltar</button>
+</div>
+<button class="btn" id="open-whatsapp-after-manual-copy" type="button" hidden>Já copiei manualmente, abrir WhatsApp</button>
+<p id="pix-copy-status" role="status" aria-live="polite"></p>
+</div>
+</div>
 </div>
 
 <script>
@@ -1103,8 +1171,6 @@ const deliveryBairro = document.getElementById('delivery-address-bairro');
 const deliveryRua = document.getElementById('delivery-address-rua');
 const deliveryNum = document.getElementById('delivery-address-num');
 const deliveryPon = document.getElementById('delivery-address-pon');
-const confirmOrderBtn = document.getElementById('confirm-order');
-const pixKey = "5518991616645";
 
 // Função para mostrar/esconder o endereço
 function toggleDeliveryAddress() {
@@ -1120,33 +1186,6 @@ toggleDeliveryAddress();
 
 // Atualiza quando o usuário muda a opção
 deliveryEl.addEventListener('change', toggleDeliveryAddress);
-
-// Clique em Confirmar Pedido
-confirmOrderBtn.addEventListener('click', () => {
-const deliveryOption = deliveryEl.value;
-let deliveryAddress = '';
-
-if (deliveryOption === 'Delivery') {
-if (!deliveryBairro.value || !deliveryRua.value || !deliveryNum.value) {
-alert('Preencha bairro, rua e número!');
-return;
-}
-deliveryAddress = `Bairro: ${deliveryBairro.value}\nRua: ${deliveryRua.value}\nNúmero: ${deliveryNum.value}`;
-if (deliveryPon.value) deliveryAddress += `\nPonto de referência: ${deliveryPon.value}`;
-}
-
-
-if (deliveryOption === 'Delivery') message += `Endereço para entrega:\n${deliveryAddress}\n(Aguarde enviar o comprovante pelo WhatsApp)\n`;
-
-const whatsappNumber = "5518991616645";
-const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-window.open(url, '_blank');
-
-// Limpar carrinho e fechar modal
-if (typeof cart !== 'undefined') cart = [];
-if (typeof updateCart === 'function') updateCart();
-if (modal) modal.classList.remove('open');
-});
 });
 
 
@@ -1689,6 +1728,15 @@ const totalEl = document.getElementById('total');
 const btnClear = document.getElementById('btn-clear');
 const btnCheckout = document.getElementById('btn-checkout');
 const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+const orderSummaryContent = document.getElementById('order-summary-content');
+const pixCopyPanel = document.getElementById('pix-copy-panel');
+const pixKeyInput = document.getElementById('pix-key-value');
+const pixTotalValue = document.getElementById('pix-total-value');
+const copyPixAndWhatsAppBtn = document.getElementById('copy-pix-and-whatsapp');
+const pixBackToSummaryBtn = document.getElementById('pix-back-to-summary');
+const openWhatsAppAfterManualCopyBtn = document.getElementById('open-whatsapp-after-manual-copy');
+const pixCopyStatus = document.getElementById('pix-copy-status');
 const orderList = document.getElementById('order-list');
 const modalTotal = document.getElementById('modal-total');
 const paymentEl = document.getElementById('payment');
@@ -1700,6 +1748,7 @@ const deliveryRua = document.getElementById('delivery-address-rua');
 const deliveryNum = document.getElementById('delivery-address-num');
 const deliveryPon = document.getElementById('delivery-address-pon');
 const whatsappBtn = document.getElementById('whatsapp-btn');
+const PIX_KEY = '5518991616645';
 
 // Modal de adicionar observação
 const addObsModal = document.getElementById('addObsModal');
@@ -1722,6 +1771,44 @@ const addObsPriceInfo = document.getElementById('addObsPriceInfo');
 
 // Estado do carrinho
 let cart = [];
+let pendingPixWhatsAppUrl = '';
+
+async function copyTextToClipboard(text) {
+let clipboardError = null;
+if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+try {
+await navigator.clipboard.writeText(text);
+return;
+} catch (error) {
+clipboardError = error;
+}
+}
+
+const temporaryInput = document.createElement('textarea');
+temporaryInput.value = text;
+temporaryInput.setAttribute('readonly', '');
+temporaryInput.style.position = 'fixed';
+temporaryInput.style.opacity = '0';
+document.body.appendChild(temporaryInput);
+temporaryInput.select();
+const copied = typeof document.execCommand === 'function' && document.execCommand('copy');
+temporaryInput.remove();
+
+if (!copied) throw clipboardError || new Error('The browser could not copy the Pix key.');
+}
+
+function finishPixCheckout(whatsappWindow) {
+if (!pendingPixWhatsAppUrl) return;
+if (whatsappWindow && !whatsappWindow.closed) {
+whatsappWindow.location.href = pendingPixWhatsAppUrl;
+} else {
+window.location.href = pendingPixWhatsAppUrl;
+}
+cart = [];
+updateCart();
+modal.classList.remove('open');
+pendingPixWhatsAppUrl = '';
+}
 
 // Estado de filtro/pesquisa
 let currentCategory = 'Todos';
@@ -2147,8 +2234,7 @@ const troco = prompt('Para quanto?');
 if (troco) message += `Troco para: R$ ${troco}\n`;
 }
 } else if (payment === 'Pix') {
-const pixKey = "18991616645";
-message += `Pagamento via Pix\nChave: ${pixKey}\nValor: R$ ${total.toFixed(2)}\n`;
+message += `Pagamento via Pix\nChave: ${PIX_KEY}\nValor: R$ ${total.toFixed(2)}\n`;
 }
 
 return message;
@@ -2167,6 +2253,13 @@ btnClear.addEventListener('click', () => { cart = []; updateCart(); });
 // --- Checkout: abrir modal resumo ---
 btnCheckout.addEventListener('click', () => {
 if (cart.length === 0) { alert('Carrinho vazio'); return; }
+pendingPixWhatsAppUrl = '';
+orderSummaryContent.hidden = false;
+pixCopyPanel.hidden = true;
+modalTitle.textContent = 'Resumo do Pedido';
+pixCopyStatus.textContent = '';
+copyPixAndWhatsAppBtn.disabled = false;
+openWhatsAppAfterManualCopyBtn.hidden = true;
 orderList.innerHTML = '';
 let total = 0;
 cart.forEach(i => {
@@ -2198,14 +2291,63 @@ paymentEl.addEventListener('change', () => {
 cardTypeContainer.style.display = paymentEl.value === 'Cartão' ? 'block' : 'none';
 });
 
+pixBackToSummaryBtn.addEventListener('click', () => {
+pendingPixWhatsAppUrl = '';
+pixCopyPanel.hidden = true;
+orderSummaryContent.hidden = false;
+modalTitle.textContent = 'Resumo do Pedido';
+pixCopyStatus.textContent = '';
+openWhatsAppAfterManualCopyBtn.hidden = true;
+copyPixAndWhatsAppBtn.disabled = false;
+});
 
+copyPixAndWhatsAppBtn.addEventListener('click', async () => {
+if (!pendingPixWhatsAppUrl) {
+pixCopyStatus.textContent = 'Confirme o pedido novamente para continuar.';
+return;
+}
+
+let whatsappWindow = null;
+copyPixAndWhatsAppBtn.disabled = true;
+openWhatsAppAfterManualCopyBtn.hidden = true;
+pixCopyStatus.textContent = 'Copiando a chave Pix...';
+
+try {
+whatsappWindow = window.open('about:blank', '_blank');
+await copyTextToClipboard(PIX_KEY);
+pixCopyStatus.textContent = 'Chave copiada! Abrindo o WhatsApp...';
+finishPixCheckout(whatsappWindow);
+} catch (error) {
+if (whatsappWindow && !whatsappWindow.closed) whatsappWindow.close();
+copyPixAndWhatsAppBtn.disabled = false;
+openWhatsAppAfterManualCopyBtn.hidden = false;
+pixKeyInput.focus();
+pixKeyInput.select();
+pixCopyStatus.textContent = 'Não foi possível copiar automaticamente. Copie a chave selecionada e toque em "Já copiei manualmente, abrir WhatsApp".';
+console.error('Falha ao copiar a chave Pix:', error);
+}
+});
+
+openWhatsAppAfterManualCopyBtn.addEventListener('click', () => {
+if (!pendingPixWhatsAppUrl) {
+pixCopyStatus.textContent = 'Confirme o pedido novamente para continuar.';
+return;
+}
+
+const whatsappWindow = window.open(pendingPixWhatsAppUrl, '_blank');
+finishPixCheckout(whatsappWindow);
+});
 
 document.getElementById('confirm-order').addEventListener('click', () => {
-if (!cart.length) return alert('');
+if (!cart.length) return alert('Carrinho vazio.');
 
 let total = cart.reduce((acc, i) => acc + ((i.unitPrice||i.basePrice) * i.qty), 0);
 
 const payment = paymentEl.value;
+if (!payment) {
+alert('Selecione uma forma de pagamento.');
+return;
+}
 const cardType = (payment === 'Cartão') ? document.getElementById('card-type').value : '';
 const deliveryOption = deliveryEl.value;
 
@@ -2230,14 +2372,17 @@ if (i.obs) message += `  Obs: ${i.obs}\n`;
 if (deliveryOption === 'Delivery') message += `Taxa de delivery: R$ 5,00\n`;
 message += `Total: R$ ${total.toFixed(2)}\nForma de pagamento: ${payment}${cardType ? ` (${cardType})` : ''}\n`;
 
-const enviarWhats = () => {
+const buildWhatsAppUrl = () => {
 if (deliveryOption === 'Delivery') {
 message += `Endereço:\n${deliveryAddress}\n`;
 } else if (deliveryOption === 'Retirar') {
-message += `Retirada no local\n`;
+message += 'Retirada no local\n';
 }
-const url = `https://wa.me/5518991616645?text=${encodeURIComponent(message)}`;
-window.open(url, '_blank');
+return `https://wa.me/5518991616645?text=${encodeURIComponent(message)}`;
+};
+
+const enviarWhats = () => {
+window.open(buildWhatsAppUrl(), '_blank');
 cart = [];
 updateCart();
 modal.classList.remove('open');
@@ -2251,9 +2396,17 @@ if (troco) message += `Troco para: R$ ${troco}\n`;
 }
 enviarWhats();
 } else if (payment === 'Pix') {
-const pixKey = "5518991616645";
-message += `Chave Pix: ${pixKey}\nValor: R$ ${total.toFixed(2)}\n`;
-enviarWhats();
+message += `Chave Pix: ${PIX_KEY}\nValor: R$ ${total.toFixed(2)}\n`;
+pendingPixWhatsAppUrl = buildWhatsAppUrl();
+pixKeyInput.value = PIX_KEY;
+pixTotalValue.textContent = `Valor do pedido: R$ ${total.toFixed(2)}`;
+orderSummaryContent.hidden = true;
+pixCopyPanel.hidden = false;
+modalTitle.textContent = 'Pagamento via Pix';
+copyPixAndWhatsAppBtn.disabled = false;
+openWhatsAppAfterManualCopyBtn.hidden = true;
+pixCopyStatus.textContent = '';
+copyPixAndWhatsAppBtn.focus();
 } else {
 // Cartão ou outros
 enviarWhats();
