@@ -750,7 +750,7 @@ margin-top: 10px;
 font-size: 0.9rem;
 color: #ccc;
 }
-          +
+          
 
 .obs-preview {
 font-size: 0.9rem;
@@ -2224,104 +2224,8 @@ if (troco) message += `Troco para: R$ ${troco}\n`;
 enviarWhats();
 } else if (payment === 'Pix') {
 const pixKey = "5518991616645";
-const totalValue = total.toFixed(2);
-const pixText = `Chave Pix: ${pixKey}\nValor: R$ ${totalValue}`;
-
-// Criar modal
-const pixModal = document.createElement('div');
-pixModal.style = `
-   position: fixed; top:0; left:0; width:100%; height:100%;
-   background: rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center;
-   z-index: 9999;
-   font-family: Arial, sans-serif;
- `;
-
-// Gerar QR Code usando API gratuita
-const qrURL = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(pixKey)}`;
-
-pixModal.innerHTML = `
-   <div style="
-     background:#fff; padding:25px; border-radius:12px; max-width:360px;
-     width:90%; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-   ">
-     <h2 style="margin-bottom:10px; font-size:22px; color:#333;">Pagamento via Pix</h2>
-     <p style="color:#555; font-size:14px; margin-bottom:15px;">
-       Copie a chave Pix ou escaneie o QR Code para pagar.
-     </p>
-     <textarea id="pixTextarea" readonly style="
-       width:100%; height:70px; border-radius:8px; border:1px solid #ccc;
-       text-align:center; font-size:14px; margin-bottom:15px; resize:none;
-     ">${pixText}</textarea>
-     <img src="${qrURL}" alt="QR Code Pix" style="margin-bottom:15px; border-radius:8px; box-shadow:0 4px 8px rgba(0,0,0,0.2);">
-     <div style="display:flex; gap:10px; justify-content:center; margin-bottom:10px;">
-       <button id="copyPix" style="
-         padding:10px 15px; background:#fdd835; border:none; border-radius:8px;
-         cursor:pointer; font-weight:bold; flex:1; transition:0.2s;
-       ">Copiar Pix</button>
-       <button id="continuePix" disabled style="
-         padding:10px 15px; background:#ff3d00; color:#fff; border:none; border-radius:8px;
-         cursor:not-allowed; flex:1; font-weight:bold; transition:0.2s;
-       ">Continuar</button>
-     </div>
-     <p id="pixNote" style="font-size:12px; color:#888;">
-       Você precisa copiar a chave antes de continuar.
-     </p>
-   </div>
- `;
-document.body.appendChild(pixModal);
-
-const copyBtn = document.getElementById('copyPix');
-const continueBtn = document.getElementById('continuePix');
-const pixTextarea = document.getElementById('pixTextarea');
-const pixNote = document.getElementById('pixNote');
-
-let copied = false;
-
-async function copyPixFunction() {
-try {
-if (navigator.clipboard && navigator.clipboard.writeText) {
-await navigator.clipboard.writeText(pixKey);
-} else {
-pixTextarea.select();
-pixTextarea.setSelectionRange(0, 99999);
-document.execCommand('copy');
-}
-copied = true;
-pixNote.textContent = 'Chave copiada! Agora clique em Continuar.';
-continueBtn.disabled = false;
-continueBtn.style.cursor = 'pointer';
-continueBtn.style.backgroundColor = '#43a047';
-alert('Pix copiado com sucesso!');
-} catch (err) {
-alert('Não foi possível copiar automaticamente. Copie manualmente a chave Pix antes de continuar.');
-}
-}
-
-copyBtn.addEventListener('click', copyPixFunction);
-
-continueBtn.addEventListener('click', async () => {
-if (!copied) {
-alert('Você precisa copiar a chave Pix antes de continuar.');
-return;
-}
-// Atualiza a mensagem do pedido
-message += `Pagamento via Pix\nChave: ${pixKey}\nValor: R$ ${totalValue}\n`;
-document.body.removeChild(pixModal);
+message += `Chave Pix: ${pixKey}\nValor: R$ ${total.toFixed(2)}\n`;
 enviarWhats();
-});
-
-// Impede fechar clicando fora do modal
-pixModal.addEventListener('click', (e) => {
-if (e.target === pixModal) {
-pixNote.style.color = '#d32f2f';
-pixNote.textContent = 'Copie a chave Pix antes de continuar!';
-setTimeout(() => {
-pixNote.style.color = '#888';
-pixNote.textContent = 'Você precisa copiar a chave antes de continuar.';
-}, 2000);
-}
-
-});
 } else {
 // Cartão ou outros
 enviarWhats();
@@ -2417,7 +2321,6 @@ modal.style.display = 'none';
 </script>
 
 </html>
-
 
 
 
