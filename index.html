@@ -7,104 +7,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-
 <title>𝑽í𝒗𝒆𝒓𝒆𝒔 𝑩𝒖𝒓𝒈𝒖𝒆𝒓</title>
 <style>
-/* Base (desktop e telas grandes) */
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="sprite"],
-.thumb img[src*="vece"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-object-fit: contain;
-width: 100%;
-height: 170px;
-background-color: transparent;
-padding: 5px;
-transition: height 0.3s ease, padding 0.3s ease;
-}
-
-/* Tablets e celulares grandes */
-@media (max-width: 768px) {
-
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-height: 220px;
-padding: 6px;
-}
-}
-
-/* Smartphones médios (ex: iPhone 6.1”) */
-@media (min-width: 414px) and (max-width: 900px) {
-
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="sprite"],
-.thumb img[src*="vece"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-height: 230px;
-padding: 6px;
-}
-}
-
-/* Smartphones grandes 6.7” */
-@media (min-width: 430px) and (max-width: 932px) {
-
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="sprite"],
-.thumb img[src*="vece"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-height: 260px;
-padding: 7px;
-}
-}
-
-/* Smartphones extra grandes 6.9” */
-@media (min-width: 461px) and (max-width: 500px) {
-
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="sprite"],
-.thumb img[src*="vece"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-height: 240px;
-padding: 8px;
-}
-}
-
-/* Smartphones pequenos (ex: iPhone SE) */
-@media (max-width: 390px) {
-
-.thumb img[src*="agua"],
-.thumb img[src*="aguagas"],
-.thumb img[src*="coca"],
-.thumb img[src*="sprite"],
-.thumb img[src*="vece"],
-.thumb img[src*="cocazero"],
-.thumb img[src*="cerveja"],
-.thumb img[src*="suco"] {
-height: 210px;
-padding: 8px;
-}
-}
-
 :root {
 --orange: #ff6600;
 --black: #111;
@@ -249,9 +153,31 @@ background: #333;
 }
 
 .thumb img {
+display: block;
 width: 100%;
 height: 100%;
+box-sizing: border-box;
 object-fit: cover;
+object-position: center;
+}
+
+.thumb img.product-image--contain {
+object-fit: contain;
+padding: clamp(8px, 2.4vw, 16px);
+}
+
+.image-placeholder {
+width: 100%;
+height: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+box-sizing: border-box;
+color: #bbb;
+font-size: 0.95rem;
+text-align: center;
+background: linear-gradient(145deg, #292929, #383838);
 }
 
 .badge {
@@ -860,6 +786,78 @@ align-items: center;
 position: absolute;
 right: 10px;
 top: 10px;
+}
+
+@media (max-width: 760px) {
+.container {
+gap: 18px;
+}
+
+.thumb {
+aspect-ratio: 4 / 3;
+}
+}
+
+@media (max-width: 480px) {
+header {
+padding: 10px 12px;
+}
+
+.left-header {
+gap: 8px;
+min-width: 0;
+}
+
+header .logo {
+flex: 0 0 44px;
+width: 44px;
+height: 44px;
+}
+
+header .site-name {
+font-size: clamp(1.05rem, 5vw, 1.35rem);
+line-height: 1.15;
+}
+
+.container {
+padding: 0 12px;
+margin-top: 10px;
+}
+
+.menu {
+grid-template-columns: minmax(0, 1fr);
+gap: 12px;
+}
+
+.card {
+padding: 10px;
+gap: 8px;
+}
+
+.name {
+font-size: 1.05rem;
+line-height: 1.3;
+}
+
+.desc {
+line-height: 1.45;
+}
+
+.cart {
+padding: 14px;
+}
+
+.cat-btn {
+min-height: 40px;
+}
+
+.checkout {
+flex-wrap: wrap;
+}
+
+.checkout .btn {
+min-height: 44px;
+}
 }
 
 </style>
@@ -1798,7 +1796,7 @@ filtered.forEach(i => {
 const card = document.createElement('div');
 card.className = 'card';
 card.innerHTML = `
-             <div class="thumb">${i.img ? `<img src="${i.img}" alt="${i.name}">` : '<span style="color:#ccc">Sem imagem</span>'}</div>
+             <div class="thumb">${i.img ? `<img class="${i.category === 'Bebidas' ? 'product-image--contain' : ''}" src="${i.img}" alt="${i.name}" loading="lazy" decoding="async">` : '<span class="image-placeholder">Foto indisponível</span>'}</div>
              ${i.badge ? `<div class="badge">${i.badge}</div>` : ''}
              <div class="name">${i.name}</div>
              <div class="price">R$ ${i.price.toFixed(2)}</div>
@@ -1808,6 +1806,15 @@ card.innerHTML = `
                <div style="font-size:0.85rem;color:#ccc">${i.category}</div>
              </div>
            `;
+const image = card.querySelector('.thumb img');
+if (image) {
+image.addEventListener('error', () => {
+const placeholder = document.createElement('span');
+placeholder.className = 'image-placeholder';
+placeholder.textContent = 'Foto indisponível';
+image.replaceWith(placeholder);
+}, { once: true });
+}
 menuEl.appendChild(card);
 });
 
