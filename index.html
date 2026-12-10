@@ -590,7 +590,21 @@ display: flex;
 flex-direction: column;
 gap: 16px;
 max-height: 90vh;
+overflow: hidden;
+}
+
+.add-obs-content {
+display: flex;
+flex: 1 1 auto;
+flex-direction: column;
+gap: 8px;
+min-height: 0;
 overflow-y: auto;
+overscroll-behavior: contain;
+}
+
+.add-obs-card > .modal-footer {
+flex: 0 0 auto;
 }
 
 .add-obs-card h3 {
@@ -720,7 +734,8 @@ padding: 12px;
 }
 
 .add-obs-card #extrasList {
-max-height: 120px;
+max-height: none;
+overflow: visible;
 }
 
 .add-obs-card h3 {
@@ -1206,6 +1221,7 @@ deliveryEl.addEventListener('change', toggleDeliveryAddress);
 <div class="add-obs-modal" id="addObsModal" aria-hidden="true">
 <div class="add-obs-card">
 <h3 id="addObsTitle">Personalizar item</h3>
+<div class="add-obs-content">
 <div id="addObsPriceInfo" class="price-info">Escolha adicionais e observações.</div>
 
 <div class="qty-section" style="margin-top:10px;">
@@ -1234,6 +1250,7 @@ deliveryEl.addEventListener('change', toggleDeliveryAddress);
 <textarea id="itemObs" placeholder="Ex: ponto da carne, sem cebola..."></textarea>
 <div class="obs-preview" id="obsPreview" style="display:none;"></div>
 </div>
+</div>
 
 <div class="modal-footer">
 <strong>Total unitário: <span id="customTotal">R$ 0,00</span></strong>
@@ -1256,7 +1273,7 @@ deliveryEl.addEventListener('change', toggleDeliveryAddress);
 <button class="whatsapp-btn" id="whatsapp-btn"><i class="fab fa-whatsapp"></i></button>
 
 <!-- BOTÃO FLUTUANTE -->
-<button id="scrollToBottom" title="Ir para o final">
+<button id="scrollToBottom" title="Ir para o carrinho" style="display:none">
 <i class="fa fa-shopping-cart"></i>
 <span id="cart-count">0</span>
 </button>
@@ -1267,51 +1284,8 @@ deliveryEl.addEventListener('change', toggleDeliveryAddress);
 
 
 <script>
-window.addEventListener('DOMContentLoaded', () => {
-const contador = document.getElementById("cart-count");
-const finalizarBtn = document.getElementById("finalizarPedido");
-const carrinhoEl = document.getElementById("carrinho"); // container dos itens visuais
-
-let carrinho = []; // array que vai guardar os itens do carrinho
-
-// Adicionar item
-document.querySelectorAll('.add-to-cart').forEach(btn => {
-btn.addEventListener('click', () => {
-const item = btn.dataset.nomeProduto || "Produto";
-carrinho.push(item); // adiciona no array
-atualizarCarrinho();
-});
-});
-
 document.getElementById("scrollToBottom").addEventListener("click", () => {
 window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
-});
-// Finalizar pedido
-if (finalizarBtn) {
-finalizarBtn.addEventListener("click", () => {
-if (carrinho.length > 0) {
-alert("Pedido enviado via WhatsApp!");
-carrinho = []; // limpa o array do carrinho
-atualizarCarrinho(); // atualiza contador e DOM
-} else {
-alert("O carrinho está vazio!");
-}
-});
-}
-
-// Função que atualiza contador e visual do carrinho
-function atualizarCarrinho() {
-contador.textContent = carrinho.length;
-
-if (carrinhoEl) {
-carrinhoEl.innerHTML = ""; // limpa o DOM
-carrinho.forEach(item => {
-const div = document.createElement("div");
-div.textContent = item;
-carrinhoEl.appendChild(div);
-});
-}
-}
 });
 
 // Botão "Voltar ao topo"
@@ -2098,18 +2072,14 @@ closeAddObsModal();
 
 // --- Atualizar carrinho na UI ---
 function updateCart() {
-const cartCountBtn = document.getElementById('cart-floating-count');
-const cartTotalBtn = document.getElementById('cart-floating-total');
+const cartCountBtn = document.getElementById('cart-count');
+const cartFloatingBtn = document.getElementById('scrollToBottom');
 
 let total = 0;
 let totalQty = 0;
 
 
 
-// Mostra itens do carrinho
-cartEmpty.style.display = 'none';
-cartList.style.display = 'flex';
-cartTotals.style.display = 'flex';
 cartList.innerHTML = '';
 
 cart.forEach((item, idx) => {
@@ -2155,9 +2125,13 @@ totalEl.textContent = 'R$ ' + total.toFixed(2);
 // Atualiza botão flutuante
 if (cartCountBtn) {
 cartCountBtn.textContent = totalQty;
-cartCountBtn.style.display = totalQty > 0 ? 'flex' : 'none';
 }
-if (cartTotalBtn) cartTotalBtn.textContent = 'R$ ' + total.toFixed(2);
+if (cartFloatingBtn) cartFloatingBtn.style.display = totalQty > 0 ? 'flex' : 'none';
+
+const hasItems = cart.length > 0;
+cartEmpty.style.display = hasItems ? 'none' : 'block';
+cartList.style.display = hasItems ? 'flex' : 'none';
+cartTotals.style.display = hasItems ? 'flex' : 'none';
 
 // Listeners para +, - e remover
 document.querySelectorAll('.minus').forEach(b => {
